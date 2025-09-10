@@ -4,6 +4,10 @@ A beautiful, responsive shopping list web application built with React and vanil
 
 > **Built with Desktop Commander** - This entire app was created using Desktop Commander's AI-powered development assistance!
 
+## 🚀 Live Demo
+
+**[Try the app live here!](https://wonderwhy-er.github.io/shopping-list-app/)**
+
 ## Features
 
 - ✅ Add new shopping items
