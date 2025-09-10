@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping List App</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #667eea;
+        }
+        
+        .add-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }        
+        .add-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .shopping-list {
+            list-style: none;
+        }
+        
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .list-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .list-item.completed {
+            background: #d4edda;
+            opacity: 0.7;
+        }
+        
+        .list-item.completed .item-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }        
+        .item-text {
+            flex: 1;
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+    </style>
+</head><body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function ShoppingApp() {
+            const [items, setItems] = useState([]);
+            const [inputValue, setInputValue] = useState('');
+
+            // Load items from localStorage on component mount
+            useEffect(() => {
+                const savedItems = localStorage.getItem('shoppingList');
+                if (savedItems) {
+                    setItems(JSON.parse(savedItems));
+                }
+            }, []);
+
+            // Save items to localStorage whenever items change
+            useEffect(() => {
+                localStorage.setItem('shoppingList', JSON.stringify(items));
+            }, [items]);
+
+            const addItem = () => {
+                if (inputValue.trim() !== '') {
+                    const newItem = {
+                        id: Date.now(),
+                        text: inputValue.trim(),
+                        completed: false
+                    };
+                    setItems([...items, newItem]);
+                    setInputValue('');
+                }
+            };
+
+            const toggleItem = (id) => {
+                setItems(items.map(item => 
+                    item.id === id ? { ...item, completed: !item.completed } : item
+                ));
+            };
+            const deleteItem = (id) => {
+                setItems(items.filter(item => item.id !== id));
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    addItem();
+                }
+            };
+
+            const totalItems = items.length;
+            const completedItems = items.filter(item => item.completed).length;
+            const remainingItems = totalItems - completedItems;
+
+            return (
+                <div className="container">
+                    <h1>🛒 Shopping List</h1>
+                    
+                    <div className="input-container">
+                        <input
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            placeholder="Add a new item..."
+                            autoFocus
+                        />
+                        <button className="add-btn" onClick={addItem}>
+                            Add Item
+                        </button>
+                    </div>
+
+                    {items.length === 0 ? (
+                        <div className="empty-state">
+                            Your shopping list is empty. Add some items above!
+                        </div>
+                    ) : (
+                        <>
+                            <ul className="shopping-list">
+                                {items.map(item => (
+                                    <li key={item.id} className={`list-item ${item.completed ? 'completed' : ''}`}>                                        <input
+                                            type="checkbox"
+                                            className="checkbox"
+                                            checked={item.completed}
+                                            onChange={() => toggleItem(item.id)}
+                                        />
+                                        <span className="item-text">{item.text}</span>
+                                        <button 
+                                            className="delete-btn"
+                                            onClick={() => deleteItem(item.id)}
+                                        >
+                                            Delete
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                            
+                            <div className="stats">
+                                <span>Total: {totalItems}</span>
+                                <span>Remaining: {remainingItems}</span>
+                                <span>Completed: {completedItems}</span>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<ShoppingApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>

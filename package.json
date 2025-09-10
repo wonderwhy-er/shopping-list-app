@@ -1,0 +1,23 @@
+{
+  "name": "shopping-list-app",
+  "version": "1.0.0",
+  "description": "A simple and beautiful shopping list web app",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 3000 -o",
+    "dev": "npx http-server . -p 3000 -o",
+    "build": "echo 'No build step needed for static HTML'",
+    "deploy": "npx surge . --domain shopping-list-app-$(date +%s).surge.sh"
+  },
+  "keywords": [
+    "shopping",
+    "list",
+    "react",
+    "web-app"
+  ],
+  "author": "Desktop Commander",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
